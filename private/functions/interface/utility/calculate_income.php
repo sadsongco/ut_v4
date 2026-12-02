@@ -8,7 +8,7 @@ $db = new Database('orders');
 
 $m = new Mustache_Engine(array(
     'loader' => new Mustache_Loader_FilesystemLoader(base_path('private/views/utility')),
-    'partials_loader' => new Mustache_Loader_FilesystemLoader(base_path('private/views/utility/partials'))
+    'partials_loader' => new Mustache_Loader_FilesystemLoader(base_path('private/views/partials'))
 ));
 
 if (!isset($_POST['period'])) exit("No tax period selected");
@@ -43,6 +43,13 @@ $income = [
     "vat" => number_format($new_income['vat'] + $old_income['vat'], 2),
     "total" => number_format($new_income['total'] + $old_income['total'] + $new_income_non_vat['total'] + $old_income_non_vat['total'], 2),
 ];
+
+$income_pdf_path_arr = explode("/", INCOME_PDF_PATH);
+$current_dir = "../../../../";
+foreach ($income_pdf_path_arr as $income_pdf_path) {
+    $current_dir .= $income_pdf_path . "/";
+    if (!is_dir($current_dir)) mkdir($current_dir, 0777);
+}
 
 $income_pdf_filename = makeIncomePDF($income, 'F', base_path(INCOME_PDF_PATH));
 
