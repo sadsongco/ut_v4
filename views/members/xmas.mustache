@@ -1,0 +1,19 @@
+{{>html_header}}
+{{>page_logo}}
+{{^logged_in}}
+    <h2>Sorry, you have to be logged in to view this page</h2>
+{{/logged_in}}
+{{#logged_in}}
+{{/logged_in}}
+    <section class="page-container">
+        <h2>Christmas treat</h2>
+        <article>
+            <p>We released <b>Left To Right</b>, the first track from our upcoming record this month, exclusively on 7" vinyl. We're not releasing it to the world of streaming or digital. But for being on our mailing list, or on our WhatsApp group, here it is digitally just for you. You can stream it on this page, or download it onto your device as an mp3. Enjoy! Let us know what you think in the comments below.</p> 
+            <p>{{>stream_audio}}</p>
+            <p><a href="{{download}}">DOWNLOAD MP3</a></p>
+        </article>
+    </section>
+    <section class="comments">
+        {{>blog/comments}}
+    </section>
+{{>html_footer}}

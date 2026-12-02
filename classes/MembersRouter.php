@@ -35,6 +35,10 @@ class MembersRouter extends Router
         'member_shop' => [
             'name' => 'Member Shop',
             'controller' => 'members/member_shop'
+        ],
+        'christmas2026' => [
+            'name' => 'Merry Christmas',
+            'controller' => 'members/christmas2026'
         ]
     ];
     function __construct($renderer)
