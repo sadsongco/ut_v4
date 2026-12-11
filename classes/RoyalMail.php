@@ -139,12 +139,7 @@ class RoyalMail {
         }
 
         $query = "SELECT
-            Items.name,
-            Items.price,
-            Items.weight,
-            Items.customs_description,
-            Items.customs_code,
-            Items.sku,
+            Items.*,
             Item_options.option_name,
             New_Order_items.option_id,
             New_Order_items.quantity
@@ -185,8 +180,19 @@ class RoyalMail {
         }
         if (!$this->order_data['rm_shipping_method']['service_code']) return false;
         $order_items = [];
-        foreach($this->order_data['items'] as $item) {
-            $order_items[] = $this->createRMItem($item);
+        // aggregate items
+        foreach ($this->order_data['items'] AS $item_key=>&$item) {
+            foreach ($this->order_data['items'] as $match_item_key=>&$match_item) {
+                if ($match_item_key == $item_key) continue;
+                if ($match_item['sku'] == $item['sku']) {
+                    $item['quantity'] += $match_item['quantity'];
+                    unset($this->order_data['items'][$match_item_key]);
+                }
+            }
+        }
+        $aggregated_items = array_values($this->order_data['items']);
+        for ($i = 0; $i < count($aggregated_items); $i++) {
+            $order_items[] = $this->createRMItem($aggregated_items[$i]);
         }
         $this->order_data['items'] = $order_items;
         if ($this->old_order) {
