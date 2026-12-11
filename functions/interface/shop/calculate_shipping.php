@@ -48,7 +48,15 @@ function calculateShipping(object $db, string $zone, array $method) : array|bool
             $_SESSION['package_specs']['weight']
         ];
         $shipping_price = $db->query($query, $params)->fetch();
-        if (!$shipping_price) throw new Exception("No applicable shipping price found");
+        if (!$shipping_price) {
+            try {
+                $shipping_price = getClosestShippingPrice($params, $db);
+            } catch (Exception $e) {
+                error_log($e);
+                exit("SORRY - THERE WAS A WEBSITE ERROR GETTING YOUR SHIPPING COST");
+            }
+            if (!$shipping_price) $shipping_price['shipping_price'] = DEFAULT_SHIPPING_PRICE;
+        }
         return [
             $shipping_price['shipping_price'] + $_SESSION['package_specs']['package_price'] + PackagingCosts::LABOUR,
             $package_specs['package_id'],
@@ -211,4 +219,18 @@ function getCurrentCurrencyConversion(object $db) {
     $query = "INSERT INTO Currency_conversion (conversion_json, retrieved, next_update) VALUES (?, NOW(), ?)";
     $db->query($query, [$rates_json, $conversion['time_next_update_unix']]);
     return $rates_json;    
+}
+function getClosestShippingPrice(array $params, object $db) {
+    try {
+        $query = "SELECT
+                MIN(shipping_price) AS shipping_price
+            FROM Shipping_prices
+            WHERE package_id = ?
+            AND shipping_method_id = ?
+            AND rm_zone = ?
+            AND max_weight_g >= ?";
+        return $db->query($query, [$params[0], $params[1], $params[2], $params[3]])->fetch();
+    } catch (PDOException $e) {
+        throw new Exception($e);
+    }
 }
