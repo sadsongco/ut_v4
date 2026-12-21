@@ -1,5 +1,7 @@
 <h1>Create new mailout</h1>
-<p>Surround external links URLs with the tags &#123;&#123;link&#125;&#125; &#123;&#123;/link&#125;&#125;, image URLs with &#123;&#123;img&#125;&#125; &#123;&#123;/img&#125;&#125;</p>
+<p>External links: &#123;&#123;link&#125;&#125; &#123;&#123;/link&#125;&#125; with the full web address inbetween.<br>
+Images: &#123;&#123;img&#125;&#125; &#123;&#123;/img&#125;&#125; with the full image url inbetween<br>
+Download: &#123;&#123;download&#125;&#125; &#123;&#123;/download&#125;&#125; - currently this only works with the default christmas 2026 download</p>
 <form hx-post="/private/functions/interface/mailout/upload_image.php" enctype="multipart/form-data">
     <h3>Add an image to the mailout (will be resized)</h3>
     <input type="file" name="files[]" id="imageUpload" value="" />

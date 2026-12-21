@@ -17,8 +17,15 @@ $id = decryptUniqueToken($download_token);
 if (!$id || !is_numeric($id)) exit("Invalid Token");
 $id = (int)$id;
 if ($id == 7787782550) {
+    // force download 
     $order_no = isset($paths[3]) ? $paths[3] : false;
     if(!$order_no) exit("No Order Number");
+    if ($order_no == 2026) {
+        // Xmas 2026 gift
+        $file_path = base_path(DOWNLOAD_PATH . XMAS_2026_DOWNLOAD);
+        triggerDownload(XMAS_2026_DOWNLOAD, $file_path);
+        exit();
+    }
     $query = "SELECT Items.download
         FROM New_Orders
         JOIN New_Order_items ON New_Orders.order_id = New_Order_items.order_id
@@ -29,6 +36,7 @@ if ($id == 7787782550) {
     triggerDownload($item['download'], $file_path);
     exit();
 }
+
 
 try {
     $query = "SELECT Download_tokens.item_id, Download_tokens.downloaded

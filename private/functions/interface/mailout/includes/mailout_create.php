@@ -18,6 +18,22 @@ function replaceHTMLLink($line) {
     return $line;
 }
 
+function replaceDownloadTags($line, $m) {
+    $links = [];
+    preg_match_all('/({{download}}([^}]*){{\/download}})/', $line, $links);
+    $replacements = [];
+    foreach ($links[0] as $key=>$link) {
+        $replacements[] = ["search"=>$links[0][$key], "replace"=>$links[2][$key]];
+    }
+    if (sizeof($replacements)==0) return $line;
+    foreach ($replacements as $replace) {
+        $html_replace = '<a href="'.getHost().'/shop/download/' . XMAS2026_DOWNLOAD_TOKEN .'/2026">'.getHost().'/shop/download/' . XMAS2026_DOWNLOAD_TOKEN .'/2026</a>';
+        $line = str_replace($replace["search"], $html_replace, $line);
+    }
+    return $line;
+
+}
+
 function createHTMLBody($body, $m, $db) {
     $content = explode("\n", $body);
     $body = "<p>";
@@ -25,6 +41,7 @@ function createHTMLBody($body, $m, $db) {
         if ($content[$x] == "" || $content[$x] == "\n") continue;
         $content[$x] = replaceHTMLLink($content[$x]);
         $content[$x] = replaceImageTags($content[$x], $m, $db);
+        $content[$x] = replaceDownloadTags($content[$x], $m);
         if ($x+1 < sizeof($content) && ($content[$x+1] == "" || $content[$x+1] == "\n")) {
             $body .= trim($content[$x])."</p>\n<p>";
             continue;
