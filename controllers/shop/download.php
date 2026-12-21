@@ -13,7 +13,6 @@ $download_token = isset($paths[2]) ? $paths[2] : false;
 
 if (!$download_token) exit("No Token");
 
-
 $id = decryptUniqueToken($download_token);
 if (!$id || !is_numeric($id)) exit("Invalid Token");
 $id = (int)$id;
@@ -28,6 +27,32 @@ if ($id == 7787782550) {
     $item = $db->query($query, [$order_no])->fetch();
     $file_path = base_path(DOWNLOAD_PATH . $item['download']);
     triggerDownload($item['download'], $file_path);
+    exit();
+}
+
+try {
+    $query = "SELECT Download_tokens.item_id, Download_tokens.downloaded
+    FROM Download_tokens
+    WHERE download_token_id = ?";
+    $item = $db->query($query, [$id])->fetch();
+} catch (PDOException $e) {
+    error_log($e);
+    echo "Database error with your download. Please contact info@unbelievabletruth.co.uk";
+}
+if (!isset($item) || !$item) exit("Invalid Token");
+
+if ((int)$item['item_id'] === SINGLE_SHOP_ID) {
+    $file_path = base_path(DOWNLOAD_PATH . SINGLE_DOWNLOAD_FILENAME);
+    triggerDownload(SINGLE_DOWNLOAD_FILENAME, $file_path);
+    $downloaded = (int)$item['downloaded']+1;
+    if ($downloaded >= DOWNLOAD_LIMIT) {
+        $query = "DELETE FROM Download_tokens WHERE download_token_id = ?";
+        $params = [$id];
+    } else {
+        $query = "UPDATE Download_tokens SET downloaded = ? WHERE download_token_id = ?";
+        $params = [$downloaded, $id];
+    }
+    $db->query($query, $params);
     exit();
 }
 
@@ -51,7 +76,6 @@ try {
     echo "Database error with your download. Please contact info@unbelievabletruth.co.uk";
 }
 
-$filename = false;
 if (isset($item['download'])) $filename = $item['download'];
 if (isset($item['option_download'])) $filename = $item['option_download'];
 if (!$filename) exit("Invalid Token");
