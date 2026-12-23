@@ -28,7 +28,7 @@ function replaceDownloadTags($line, $text=false) {
     if (sizeof($replacements)==0) return $line;
     foreach ($replacements as $replace) {
         $download_link = getHost().'/shop/download/' . XMAS2026_DOWNLOAD_TOKEN .'/2026';
-        $html_replace = '<a href="' . $download_link . '">' . $download_link . '</a>';
+        $html_replace = '<a href="' . $download_link . '">Shed Your Skin - live</a>';
         $line = $text ? str_replace($replace["search"], $download_link, $line) : str_replace($replace["search"], $html_replace, $line);
     }
     return $line;
@@ -42,7 +42,7 @@ function createHTMLBody($body, $m, $db) {
         if ($content[$x] == "" || $content[$x] == "\n") continue;
         $content[$x] = replaceHTMLLink($content[$x]);
         $content[$x] = replaceImageTags($content[$x], $m, $db);
-        $content[$x] = replaceDownloadTags($content[$x], $m);
+        $content[$x] = replaceDownloadTags($content[$x]);
         if ($x+1 < sizeof($content) && ($content[$x+1] == "" || $content[$x+1] == "\n")) {
             $body .= trim($content[$x])."</p>\n<p>";
             continue;
