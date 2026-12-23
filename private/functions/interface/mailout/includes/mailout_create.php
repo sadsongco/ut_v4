@@ -18,7 +18,7 @@ function replaceHTMLLink($line) {
     return $line;
 }
 
-function replaceDownloadTags($line, $m) {
+function replaceDownloadTags($line, $text=false) {
     $links = [];
     preg_match_all('/({{download}}([^}]*){{\/download}})/', $line, $links);
     $replacements = [];
@@ -27,8 +27,9 @@ function replaceDownloadTags($line, $m) {
     }
     if (sizeof($replacements)==0) return $line;
     foreach ($replacements as $replace) {
-        $html_replace = '<a href="'.getHost().'/shop/download/' . XMAS2026_DOWNLOAD_TOKEN .'/2026">'.getHost().'/shop/download/' . XMAS2026_DOWNLOAD_TOKEN .'/2026</a>';
-        $line = str_replace($replace["search"], $html_replace, $line);
+        $download_link = getHost().'/shop/download/' . XMAS2026_DOWNLOAD_TOKEN .'/2026';
+        $html_replace = '<a href="' . $download_link . '">' . $download_link . '</a>';
+        $line = $text ? str_replace($replace["search"], $download_link, $line) : str_replace($replace["search"], $html_replace, $line);
     }
     return $line;
 
@@ -60,6 +61,7 @@ function createTextBody($body) {
         $line = preg_replace_callback('/<!--{{i::([0-9]+)(::)?(l|r)?}}-->/',
         fn ($matches) => "",
         $line);
+        $line = replaceDownloadTags($line, true);
     }
     return implode("\n", $content);
 }
